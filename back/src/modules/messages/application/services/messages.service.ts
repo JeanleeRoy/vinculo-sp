@@ -1,5 +1,7 @@
+import type { Page } from '../../../../common/utils/pagination';
+import { preset } from './preset';
 import { Injectable, Inject, NotFoundException } from '@nestjs/common';
-import { MESSAGE_REPOSITORY_TOKEN } from '../../infrastructure/tokens';
+import { MESSAGE_REPOSITORY_TOKEN } from '../../domain/repositories/tokens';
 import { IMessageRepository } from '../../domain/repositories/message.repository.interface';
 import { CreateMessageDto } from '../dto/create-message.dto';
 import { MessageResponseDto } from '../dto/message-response.dto';
@@ -11,32 +13,21 @@ export class MessagesService {
     private readonly repository: IMessageRepository,
   ) {}
 
-  async findAll(): Promise<MessageResponseDto[]> {
-    const list = await this.repository.findAll();
+  async findAll(page?: Page): Promise<MessageResponseDto[]> {
+    const list = await this.repository.findAll(page);
     return list.map((item) => MessageResponseDto.fromDomain(item));
   }
 
-  async findActive(): Promise<MessageResponseDto[]> {
-    const list = await this.repository.findActive();
+  async findActive(page?: Page): Promise<MessageResponseDto[]> {
+    const list = await this.repository.findActive(page);
     return list.map((item) => MessageResponseDto.fromDomain(item));
   }
 
   async findById(id: string): Promise<MessageResponseDto> {
-    if (id === '01a0c62b-8b9d-70b3-bd46-67c148009047') {
-      return {
-        id: '01a0c62b-8b9d-70b3-bd46-67c148009047',
-        message: '¡Feliz día, Amig@!',
-        sub_caption: '',
-        event_name: 'Día de la primavera',
-        date: '2026-09-21T22:52:16.821Z',
-        expired_at: null,
-        is_enabled: true,
-        is_active: true,
-      };
-    }
-
+    const demo = preset(id);
+    if (demo) return demo;
     const item = await this.repository.findById(id);
-    if (!item) {
+    if (!item?.isActive()) {
       throw new NotFoundException(`Message with ID ${id} not found`);
     }
     return MessageResponseDto.fromDomain(item);

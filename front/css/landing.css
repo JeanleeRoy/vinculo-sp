@@ -492,3 +492,13 @@ body {
     height: 52px;
   }
 }
+.envelope:focus-visible, .vinyl-player:focus-visible {
+  outline: 3px solid #88531c;
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage *, .vinyl-player * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

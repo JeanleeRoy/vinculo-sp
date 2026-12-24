@@ -1,5 +1,6 @@
+import { validationPipe } from './validation';
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe, Logger } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
@@ -25,17 +26,7 @@ async function bootstrap() {
   });
 
   // OWASP A03: Strict input validation and sanitization
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true, // Strip properties that do not have decorators
-      forbidNonWhitelisted: true, // Throw an error if non-whitelisted properties are present
-      transform: true, // Automatically transform payloads to DTO instances
-      transformOptions: {
-        enableImplicitConversion: true,
-      },
-    }),
-  );
-
+  app.useGlobalPipes(validationPipe);
   // OWASP A05: Global exception filter preventing error/stack trace leakage
   app.useGlobalFilters(new AllExceptionsFilter());
 

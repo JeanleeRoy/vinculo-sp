@@ -18,9 +18,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const request = ctx.getRequest<Request>();
 
     const isHttpException = exception instanceof HttpException;
-    const status = isHttpException
-      ? exception.getStatus()
-      : HttpStatus.INTERNAL_SERVER_ERROR;
+    const status = isHttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
 
     // Log the full technical stack/cause internally for observability
     if (status >= 500) {
@@ -29,20 +27,18 @@ export class AllExceptionsFilter implements ExceptionFilter {
         exception instanceof Error ? exception.stack : JSON.stringify(exception),
       );
     } else {
-      this.logger.warn(
-        `Client error ${status} on [${request.method}] ${request.url}`,
-      );
+      this.logger.warn(`Client error ${status} on [${request.method}] ${request.url}`);
     }
 
     // OWASP A05 (Security Misconfiguration) Mitigation:
     // Never expose raw SQL queries, driver stack traces, or internal error messages to client.
-    let responseBody: Record<string, any>;
+    let responseBody: Record<string, unknown>;
 
     if (isHttpException) {
       const res = exception.getResponse();
       responseBody =
         typeof res === 'object' && res !== null
-          ? (res as Record<string, any>)
+          ? (res as Record<string, unknown>)
           : { statusCode: status, message: res };
     } else {
       responseBody = {

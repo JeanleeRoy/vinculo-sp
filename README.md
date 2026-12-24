@@ -17,7 +17,7 @@ Vínculo combines a progressive SVG vector animation engine with a NestJS backen
 
 ### Prerequisites
 
-- Node.js >= 18
+- Node.js >= 22.13
 - npm >= 9
 
 ---
@@ -55,7 +55,7 @@ npm run start
 - `GET /health` — Service health check
 - `GET /messages` — List all messages
 - `GET /messages/active` — List active (non-expired) messages
-- `GET /messages/:id` — Get message by UUIDv7
+- `GET /messages/:id` — Get active message by UUIDv7
 - `POST /messages` — Create a new message
   ```json
   {
@@ -103,3 +103,12 @@ npm run preview
 - `/` — Landing page
 - `/m/:id` — Interactive envelope, vector bouquet animation, and dedication message
 - `/404.html` — Custom not found page
+
+## Verification and deployment
+
+Run `npm ci`, `npm run lint`, `npm run format:check`, `npm test` and `npm run build` in each package.
+Backend integration tests use in-memory SQLite. For browser tests in `front/`, install Chromium with `npx playwright install chromium` or set `PLAYWRIGHT_CHANNEL=chrome` for installed Chrome, then run `npm run test:e2e`. Playback is simulated.
+
+Production schema synchronization is disabled. Back up the database, build in `back/`, then run `npm run migration:run` against the intended database before starting the API. The initial migration creates the message table and date/ID index if missing. Verify existing tables match the entity before deployment. Roll back the baseline from backup.
+
+Both list routes accept optional `?page=1&limit=20` (maximum 100). Omitting both returns the full array. Individual links return 404 for disabled or expired records. The unfiltered list still includes these records.

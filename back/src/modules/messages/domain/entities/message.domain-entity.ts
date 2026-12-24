@@ -15,7 +15,7 @@ export class MessageDomainEntity {
     if (!this.expiredAt) {
       return false;
     }
-    return new Date() > this.expiredAt;
+    return new Date() >= this.expiredAt;
   }
 
   isActive(): boolean {

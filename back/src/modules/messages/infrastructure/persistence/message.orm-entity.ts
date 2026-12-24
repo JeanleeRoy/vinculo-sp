@@ -1,6 +1,8 @@
-import { Entity, PrimaryColumn, Column, CreateDateColumn, BeforeInsert } from 'typeorm';
+import 'dotenv/config';
+import { Entity, Index, PrimaryColumn, Column, BeforeInsert } from 'typeorm';
 import { v7 as uuidv7 } from 'uuid';
 
+@Index('idx_message_date_id', ['date', 'id'])
 @Entity({ name: 't_vinculo_message' })
 export class MessageOrmEntity {
   @PrimaryColumn({ name: 'id', type: 'uuid' })
@@ -15,10 +17,18 @@ export class MessageOrmEntity {
   @Column({ name: 'event_name', type: 'varchar', length: 255, nullable: true })
   event_name: string | null;
 
-  @Column({ name: 'date', type: 'timestamptz', default: () => 'CURRENT_TIMESTAMP' })
+  @Column({
+    name: 'date',
+    type: process.env.DATABASE_TYPE === 'sqlite' ? 'datetime' : 'timestamptz',
+    default: () => 'CURRENT_TIMESTAMP',
+  })
   date: Date;
 
-  @Column({ name: 'expired_at', type: 'timestamptz', nullable: true })
+  @Column({
+    name: 'expired_at',
+    type: process.env.DATABASE_TYPE === 'sqlite' ? 'datetime' : 'timestamptz',
+    nullable: true,
+  })
   expired_at: Date | null;
 
   @Column({ name: 'is_enabled', type: 'boolean', default: true })
@@ -28,9 +38,6 @@ export class MessageOrmEntity {
   generateDefaults(): void {
     if (!this.id) {
       this.id = uuidv7();
-    }
-    if (!this.date) {
-      this.date = new Date();
     }
   }
 }

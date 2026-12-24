@@ -1,13 +1,10 @@
-/**
- * UUID regex matcher (matches UUIDv1-v7 or 32-36 char alphanumeric-dashed identifiers)
- */
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 /**
  * Extracts message ID from URL path specifically matching /m/:messageId or query (?id= / ?m=)
  */
-export function extractMessageIdFromUrl() {
-  const url = new URL(window.location.href);
+export function extractMessageIdFromUrl(href = window.location.href) {
+  const url = new URL(href);
 
   // 1. Check path specifically for /m/:messageId
   const match = url.pathname.match(/\/m\/([^\/\?#]+)/);

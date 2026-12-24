@@ -1,5 +1,6 @@
 import {
   Controller,
+  Query,
   Get,
   Post,
   Body,
@@ -8,6 +9,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
+import { parsePagination } from '../../../../common/utils/pagination';
 import { MessagesService } from '../../application/services/messages.service';
 import { CreateMessageDto } from '../../application/dto/create-message.dto';
 import { MessageResponseDto } from '../../application/dto/message-response.dto';
@@ -17,13 +19,19 @@ export class MessagesController {
   constructor(private readonly messagesService: MessagesService) {}
 
   @Get()
-  async findAll(): Promise<MessageResponseDto[]> {
-    return this.messagesService.findAll();
+  async findAll(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ): Promise<MessageResponseDto[]> {
+    return this.messagesService.findAll(parsePagination(page, limit));
   }
 
   @Get('active')
-  async findActive(): Promise<MessageResponseDto[]> {
-    return this.messagesService.findActive();
+  async findActive(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ): Promise<MessageResponseDto[]> {
+    return this.messagesService.findActive(parsePagination(page, limit));
   }
 
   @Get(':id')

@@ -1,3 +1,4 @@
+import type { Page } from '../../../../common/utils/pagination';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, MoreThan, IsNull } from 'typeorm';
@@ -15,9 +16,10 @@ export class TypeOrmMessageRepository implements IMessageRepository {
     private readonly repository: Repository<MessageOrmEntity>,
   ) {}
 
-  async findAll(): Promise<MessageDomainEntity[]> {
+  async findAll(page?: Page): Promise<MessageDomainEntity[]> {
     const records = await this.repository.find({
-      order: { date: 'DESC' },
+      ...page,
+      order: { date: 'DESC', id: 'DESC' },
     });
     return records.map((record) => this.toDomain(record));
   }
@@ -27,14 +29,15 @@ export class TypeOrmMessageRepository implements IMessageRepository {
     return record ? this.toDomain(record) : null;
   }
 
-  async findActive(): Promise<MessageDomainEntity[]> {
+  async findActive(page?: Page): Promise<MessageDomainEntity[]> {
     const now = new Date();
     const records = await this.repository.find({
       where: [
         { is_enabled: true, expired_at: IsNull() },
         { is_enabled: true, expired_at: MoreThan(now) },
       ],
-      order: { date: 'DESC' },
+      ...page,
+      order: { date: 'DESC', id: 'DESC' },
     });
     return records.map((record) => this.toDomain(record));
   }
@@ -44,9 +47,9 @@ export class TypeOrmMessageRepository implements IMessageRepository {
       message: data.message,
       sub_caption: data.subCaption ?? null,
       event_name: data.eventName ?? null,
-      date: data.date ?? new Date(),
+      date: data.date,
       expired_at: data.expiredAt ?? null,
-      is_enabled: data.isEnabled ?? true,
+      is_enabled: data.isEnabled,
     });
 
     const saved = await this.repository.save(entity);
