@@ -61,5 +61,19 @@ for (const status of [404, 503])
     );
     await page.goto('/m/01a0c62b-8b9d-70b3-bd46-67c148009047');
     if (status === 404) await expect(page).toHaveURL(/404.html/);
-    else await expect(page.getByText(/Reintentar/)).toBeVisible();
+    else {
+      await page.setViewportSize({ width: 320, height: 568 });
+      await expect(page.getByRole('heading')).toBeInViewport();
+      const retry = page.getByRole('button', { name: 'Reintentar' });
+      await expect(retry).toBeFocused();
+      await page.route('**/messages/*', (route) =>
+        route.fulfill({
+          json: { message: '¡Hola!' },
+          headers: { 'Access-Control-Allow-Origin': '*' },
+        }),
+      );
+      await retry.press('Enter');
+      await expect(page.locator('#stage.ready')).toBeVisible();
+      await expect(page.locator('#nombre')).toHaveText('¡Hola!');
+    }
   });

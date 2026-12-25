@@ -18,11 +18,7 @@ async function initializeMessagePage() {
       location.replace('/404.html');
       return;
     }
-    const retry = document.createElement('button');
-    retry.textContent = 'No se pudo cargar el mensaje. Reintentar';
-    retry.onclick = () => location.reload();
-    document.body.replaceChildren(retry);
-    retry.focus();
+    showLoadError();
     return;
   }
   renderMessage(data);
@@ -31,4 +27,21 @@ async function initializeMessagePage() {
   stage.style.opacity = '';
   stage.classList.add('ready');
 }
+
+function showLoadError() {
+  const view = document.getElementById('load-error');
+  const illustration = document.querySelector('#envelope svg');
+  illustration.setAttribute('aria-hidden', 'true');
+  view.querySelector('section').prepend(illustration);
+  document.body.replaceChildren(view);
+  view.hidden = false;
+  const retry = view.querySelector('button');
+  retry.addEventListener('click', () => {
+    retry.disabled = true;
+    retry.textContent = 'Cargando…';
+    location.reload();
+  });
+  retry.focus();
+}
+
 initializeMessagePage();
